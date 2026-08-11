@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AMEL STORE — Panel Pterodactyl</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ── RESET & BASE ── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b9d;
+            --primary-dark: #e8437a;
+            --primary-light: #ff9bbd;
+            --secondary: #c084fc;
+            --bg-dark: #0a0818;
+            --bg-card: rgba(22,19,43,0.7);
+            --text-primary: #f1eaff;
+            --text-secondary: #c8c0e6;
+            --text-muted: #8a82b0;
+            --glow: 0 0 40px rgba(255,107,157,0.3);
+            --radius: 24px;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        #stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        .star { position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; animation: twinkle var(--dur) infinite alternate; opacity: 0.4; }
+        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.2); } }
+        .bg-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        .bg-orbs span { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.2; animation: floatOrb 20s infinite alternate ease-in-out; }
+        .bg-orbs span:nth-child(1) { width: 500px; height: 500px; background: #ff6b9d; top: -10%; left: -10%; animation-duration: 25s; }
+        .bg-orbs span:nth-child(2) { width: 400px; height: 400px; background: #c084fc; bottom: -10%; right: -10%; animation-duration: 30s; animation-delay: 5s; }
+        .bg-orbs span:nth-child(3) { width: 300px; height: 300px; background: #f472b6; top: 40%; left: 60%; animation-duration: 22s; animation-delay: 10s; }
+        @keyframes floatOrb { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-30px) scale(1.1); } 100% { transform: translate(-20px,40px) scale(0.9); } }
+        .container { max-width: 860px; margin: 0 auto; padding: 20px 20px 60px; position: relative; z-index: 1; }
+        .hero { text-align: center; padding: 50px 20px 30px; position: relative; }
+        .hero-badge { display: inline-block; background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 8px 28px; border-radius: 60px; font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #fff; margin-bottom: 20px; box-shadow: 0 0 40px rgba(255,107,157,0.4); animation: pulseGlow 2s infinite; }
+        @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 20px rgba(255,107,157,0.3); } 50% { box-shadow: 0 0 60px rgba(255,107,157,0.7); } }
+        .hero h1 { font-size: 3rem; font-weight: 900; line-height: 1.1; background: linear-gradient(135deg, #fff 20%, var(--primary-light), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 80px rgba(255,107,157,0.2); letter-spacing: -1px; }
+        .hero h1 .heart { -webkit-text-fill-color: initial; color: var(--primary); }
+        .hero .sub { font-size: 1.3rem; font-weight: 700; color: var(--text-secondary); margin-top: 8px; }
+        .hero .sub span { color: var(--primary); -webkit-text-fill-color: initial; }
+        .hero .tagline { margin-top: 16px; font-size: 1rem; color: var(--text-muted); background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); padding: 12px 30px; border-radius: 60px; display: inline-block; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+        .hero .tagline i { color: var(--primary); margin: 0 6px; }
+        .card { background: var(--bg-card); backdrop-filter: blur(12px); border-radius: var(--radius); padding: 32px 34px; margin-bottom: 28px; border: 1px solid rgba(255,255,255,0.06); box-shadow: var(--shadow); transition: transform 0.4s ease, box-shadow 0.5s ease, border-color 0.4s ease; position: relative; overflow: hidden; }
+        .card::before { content: ''; position: absolute; inset: -1px; border-radius: var(--radius); padding: 1px; background: linear-gradient(135deg, rgba(255,107,157,0.2), rgba(192,132,252,0.2), rgba(255,107,157,0.2)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+        .card:hover { transform: translateY(-6px); box-shadow: var(--glow), var(--shadow); border-color: rgba(255,107,157,0.15); }
+        .card:hover::before { opacity: 1; }
+        .card-title { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 14px; margin-bottom: 18px; color: #fff; }
+        .card-title i { color: var(--primary); font-size: 1.4rem; width: 32px; text-align: center; filter: drop-shadow(0 0 10px rgba(255,107,157,0.3)); }
+        .card-title .badge { margin-left: auto; font-size: 0.6rem; font-weight: 700; background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 4px 16px; border-radius: 40px; color: #fff; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 0 20px rgba(255,107,157,0.2); }
+        .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+        .price-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.95rem; }
+        .price-item .label { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--text-secondary); }
+        .price-item .label .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 16px rgba(255,107,157,0.5); }
+        .price-item .price { font-weight: 700; color: #fff; background: rgba(255,107,157,0.12); padding: 3px 14px; border-radius: 30px; font-size: 0.85rem; border: 1px solid rgba(255,107,157,0.15); transition: all 0.3s; }
+        .price-item .price:hover { background: rgba(255,107,157,0.25); transform: scale(1.05); }
+        .price-item .price .coret, .coret { text-decoration: line-through; color: var(--text-muted); font-weight: 400; margin-right: 6px; font-size: 0.75rem; }
+
+        /* ── Link harga RAM ── */
+        .price-link {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .price-link:hover .price {
+            background: rgba(255,107,157,0.25);
+            transform: scale(1.05);
+        }
+        .price-link .label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .price-link .label .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 16px rgba(255,107,157,0.5);
+        }
+        .price-link .price {
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255,107,157,0.12);
+            padding: 3px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,107,157,0.15);
+            transition: all 0.3s;
+        }
+
+        /* ── Highlight box UNLIMITED ── */
+        .highlight-box {
+            margin-top: 18px;
+            padding: 16px 20px;
+            background: rgba(255,107,157,0.07);
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            font-weight: 600;
+        }
+        .highlight-link {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 6px 0;
+            transition: all 0.3s;
+        }
+        .highlight-link .label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .highlight-link .label i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        .highlight-link .price {
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255,107,157,0.15);
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,107,157,0.2);
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .highlight-link:hover .price {
+            background: rgba(255,107,157,0.3);
+            transform: scale(1.05);
+        }
+        .highlight-link .price .coret {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-right: 6px;
+            font-size: 0.8rem;
+        }
+        .highlight-tag {
+            background: var(--primary);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-left: 4px;
+        }
+        .highlight-box .stok {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* ── Role list ── */
+        .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+        .role-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.95rem; }
+        .role-item .label { font-weight: 600; color: var(--text-secondary); }
+        .role-item .label i { color: #fbbf24; margin-right: 10px; font-size: 0.9rem; }
+        .role-item .price { font-weight: 700; color: #fff; background: rgba(251,191,36,0.1); padding: 3px 14px; border-radius: 30px; font-size: 0.85rem; border: 1px solid rgba(251,191,36,0.15); }
+        .role-item .price .coret { text-decoration: line-through; color: var(--text-muted); font-weight: 400; margin-right: 6px; font-size: 0.75rem; }
+
+        /* ── Benefit list ── */
+        .benefit-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; list-style: none; padding: 0; }
+        .benefit-list li { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 0.9rem; color: var(--text-secondary); }
+        .benefit-list li i { color: var(--primary); width: 20px; font-size: 0.9rem; flex-shrink: 0; }
+
+        /* ── Contact cards (hanya Testimoni & All Information) ── */
+        .contact-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .contact-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 18px;
+            padding: 22px 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.35s ease;
+            text-decoration: none;
+            color: var(--text-primary);
+            display: block;
+            backdrop-filter: blur(6px);
+        }
+        .contact-card:hover {
+            background: rgba(255,107,157,0.12);
+            border-color: var(--primary);
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(255,107,157,0.15);
+        }
+        .contact-card i {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: block;
+            color: var(--primary);
+            filter: drop-shadow(0 0 20px rgba(255,107,157,0.2));
+        }
+        .contact-card .label {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .contact-card .sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ── Footer ── */
+        .footer { text-align: center; padding: 30px 10px 10px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.04); margin-top: 20px; }
+        .footer .brand { color: var(--primary); font-weight: 700; }
+
+        /* ── Animasi fade ── */
+        .fade-up { opacity: 0; transform: translateY(40px); animation: fadeUp 0.8s ease forwards; }
+        .fade-up:nth-child(2) { animation-delay: 0.1s; }
+        .fade-up:nth-child(3) { animation-delay: 0.2s; }
+        .fade-up:nth-child(4) { animation-delay: 0.3s; }
+        .fade-up:nth-child(5) { animation-delay: 0.4s; }
+        .fade-up:nth-child(6) { animation-delay: 0.5s; }
+        .fade-up:nth-child(7) { animation-delay: 0.6s; }
+        .fade-up:nth-child(8) { animation-delay: 0.7s; }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* ── Responsive ── */
+        @media (max-width: 640px) {
+            .container { padding: 12px 14px 40px; }
+            .hero h1 { font-size: 2rem; }
+            .hero .sub { font-size: 1rem; }
+            .hero .tagline { font-size: 0.8rem; padding: 8px 16px; }
+            .card { padding: 20px 16px; }
+            .price-grid, .role-grid { grid-template-columns: 1fr; gap: 2px; }
+            .benefit-list { grid-template-columns: 1fr; }
+            .contact-cards { grid-template-columns: 1fr 1fr; max-width: 100%; }
+            .highlight-box { flex-direction: column; align-items: stretch; gap: 10px; }
+            .highlight-link { flex-wrap: wrap; }
+            .highlight-box .stok { margin-left: 0; }
+        }
+        @media (max-width: 420px) {
+            .contact-cards { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars"></div>
+    <div class="bg-orbs">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="container">
+
+        <!-- HERO -->
+        <header class="hero fade-up">
+            <div class="hero-badge"><i class="fas fa-bolt"></i> PREMIUM PANEL</div>
+            <h1><span class="heart">💖</span> PRICE LIST <br />PANEL PTERODACTYL <span class="heart">🔥</span></h1>
+            <div class="sub">✨ <span>AMEL STORE</span> ✨</div>
+            <div class="tagline"><i class="fas fa-shopping-cart"></i> PANEL MURAH • STABIL • AMAN <i class="fas fa-shield-alt"></i></div>
+        </header>
+
+        <!-- ─── RAM (dengan link Telegram otomatis) ─── -->
+        <section class="card fade-up">
+            <div class="card-title"><i class="fas fa-microchip"></i> LIST RAM PANEL <span class="badge">HOT</span></div>
+            <div class="price-grid">
+                <!-- 1GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%201GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>1GB</span>
+                    <span class="price">💰 1K</span>
+                </a>
+                <!-- 2GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%202GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>2GB</span>
+                    <span class="price">💰 2K</span>
+                </a>
+                <!-- 3GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%203GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>3GB</span>
+                    <span class="price">💰 3K</span>
+                </a>
+                <!-- 4GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%204GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>4GB</span>
+                    <span class="price">💰 4K</span>
+                </a>
+                <!-- 5GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%205GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>5GB</span>
+                    <span class="price">💰 5K</span>
+                </a>
+                <!-- 6GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%206GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>6GB</span>
+                    <span class="price">💰 6K</span>
+                </a>
+                <!-- 7GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%207GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>7GB</span>
+                    <span class="price">💰 7K</span>
+                </a>
+                <!-- 8GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%208GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>8GB</span>
+                    <span class="price">💰 8K</span>
+                </a>
+                <!-- 9GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%209GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>9GB</span>
+                    <span class="price">💰 9K</span>
+                </a>
+                <!-- 10GB -->
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%2010GB%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="price-link">
+                    <span class="label"><span class="dot"></span>10GB</span>
+                    <span class="price">💰 11K</span>
+                </a>
+            </div>
+
+            <!-- UNLIMITED -->
+            <div class="highlight-box">
+                <a href="https://t.me/amelshop09?text=Halo%20kak%2C%20saya%20mau%20beli%20panel%20UNLIMITED%20nya.%20Apakah%20masih%20tersedia%3F" target="_blank" rel="noopener" class="highlight-link">
+                    <span class="label">
+                        <i class="fas fa-fire"></i> UNLIMITED
+                        <span class="highlight-tag">DISKON</span>
+                    </span>
+                    <span class="price">
+                        <span class="coret">12K</span> 💥 11K
+                    </span>
+                </a>
+                <span class="stok">
+                    <i class="fas fa-exclamation-triangle" style="color:#fbbf24;"></i> STOK TERBATAS • BURUAN ORDER!
+                </span>
+            </div>
+        </section>
+
+        <!-- ─── ROLE ─── -->
+        <section class="card fade-up">
+            <div class="card-title"><i class="fas fa-crown"></i> LIST ROLE ADMIN / OWNER <span class="badge">VIP</span></div>
+            <div class="role-grid">
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>RESELLER</span><span class="price"><span class="coret">5K</span> 🔥 3K</span></div>
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>ADP</span><span class="price"><span class="coret">7K</span> 🔥 5K</span></div>
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>PT</span><span class="price"><span class="coret">8K</span> 🔥 6K</span></div>
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>OWNER</span><span class="price"><span class="coret">10K</span> 🔥 8K</span></div>
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>TK</span><span class="price"><span class="coret">12K</span> 🔥 11K</span></div>
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>CEO</span><span class="price"><span class="coret">14K</span> 🔥 13K</span></div>
+                <div class="role-item"><span class="label"><i class="fas fa-gem"></i>DEV</span><span class="price"><span class="coret">15K</span> 🔥 14K</span></div>
+            </div>
+            <div style="margin-top:14px; font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-exclamation-triangle" style="color:#fbbf24;"></i> STOK TERBATAS — JANGAN SAMPAI KEHABISAN!</div>
+        </section>
+
+        <!-- ─── UPGRADE ─── -->
+        <section class="card fade-up" style="background: linear-gradient(135deg, rgba(255,107,157,0.08), rgba(192,132,252,0.08));">
+            <div class="card-title"><i class="fas fa-rocket" style="color:#fbbf24;"></i> UPGRADE YUK! <span class="badge" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);">🔥</span></div>
+            <p style="color:var(--text-secondary); margin-bottom:10px;">✨ Mau RAM lebih besar? ✨ Mau role lebih tinggi? ✨ Mau akses sesuai kebutuhan?</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px 20px; font-size:0.9rem; color:var(--text-secondary);">
+                <span><i class="fas fa-fire" style="color:var(--primary);"></i> Saatnya upgrade panel kamu!</span>
+                <span><i class="fas fa-gem" style="color:#fbbf24;"></i> Pilih RAM atau role sesuai kebutuhanmu</span>
+                <span><i class="fas fa-bolt" style="color:#34d399;"></i> Proses cepat &amp; mudah</span>
+                <span><i class="fas fa-shield-alt" style="color:var(--secondary);"></i> Server tetap dikelola</span>
+            </div>
+            <div class="highlight-box" style="margin-top:14px; border-left-color:#fbbf24; background:rgba(251,191,36,0.06);"><i class="fas fa-envelope" style="color:#fbbf24;"></i><span>📩 UPGRADE SEKARANG — JANGAN TUNGGU HABIS!</span></div>
+        </section>
+
+        <!-- ─── KEAMANAN ─── -->
+        <section class="card fade-up">
+            <div class="card-title"><i class="fas fa-shield-alt" style="color:#34d399;"></i> KEAMANAN &amp; PROTEKSI</div>
+            <ul class="benefit-list">
+                <li><i class="fas fa-cloud"></i> Proteksi Cloudflare</li>
+                <li><i class="fas fa-lock"></i> Fail2Ban</li>
+                <li><i class="fas fa-file-alt"></i> Proteksi akses file &amp; session</li>
+                <li><i class="fas fa-user-shield"></i> Perlindungan admin ilegal</li>
+                <li><i class="fas fa-terminal"></i> Bash protection</li>
+                <li><i class="fas fa-chart-pie"></i> Allocation dibatasi</li>
+                <li><i class="fas fa-eye"></i> Monitoring berkala</li>
+            </ul>
+        </section>
+
+        <!-- ─── BENEFIT SERVER ─── -->
+        <section class="card fade-up">
+            <div class="card-title"><i class="fas fa-server" style="color:#60a5fa;"></i> BENEFIT SERVER PUBLIC</div>
+            <ul class="benefit-list">
+                <li><i class="fas fa-microchip"></i> VPS RAM 8GB / 4 Core</li>
+                <li><i class="fas fa-hdd"></i> Disk 160GB SSD</li>
+                <li><i class="fas fa-globe"></i> DigitalOcean Reguler</li>
+                <li><i class="fas fa-cubes"></i> Hingga 5 server</li>
+                <li><i class="fas fa-key"></i> API key sesuai role</li>
+                <li><i class="fas fa-rocket"></i> Bebas buat server</li>
+                <li><i class="fas fa-clock"></i> Server aktif 24 JAM</li>
+                <li><i class="fas fa-tools"></i> Pengelolaan berkala</li>
+                <li><i class="fas fa-shield-alt"></i> Cloudflare + Fail2Ban</li>
+                <li><i class="fas fa-exclamation-triangle"></i> Perlindungan aktivitas mencurigakan</li>
+                <li><i class="fas fa-chart-line"></i> Allocation dibatasi</li>
+                <li><i class="fas fa-chart-pie"></i> Monitoring CPU</li>
+            </ul>
+            <div style="margin-top:16px; padding:14px 18px; background:rgba(255,255,255,0.03); border-radius:14px;">
+                <p style="display:flex; flex-wrap:wrap; gap:6px 20px; font-size:0.9rem; color:var(--text-secondary);">
+                    <span><i class="fas fa-check-circle" style="color:#34d399;"></i> Cocok untuk running script &amp; project</span>
+                    <span><i class="fas fa-times-circle" style="color:#f87171;"></i> Tidak support development</span>
+                    <span><i class="fas fa-times-circle" style="color:#f87171;"></i> Tidak support web hosting</span>
+                    <span><i class="fas fa-times-circle" style="color:#f87171;"></i> Tidak support API/APK Bugs</span>
+                </p>
+                <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:0.9rem;">
+                    <span style="background:rgba(255,107,157,0.08); padding:4px 16px; border-radius:30px;"><i class="fas fa-coins" style="color:#fbbf24;"></i> Patungan maintenance ➜ Rp2.000 / bulan</span>
+                    <span style="color:var(--text-muted); font-size:0.8rem;"><i class="fas fa-check" style="color:#34d399;"></i> Tidak ada pajak/iuran tambahan</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── KENAPA PILIH KAMI ─── -->
+        <section class="card fade-up">
+            <div class="card-title"><i class="fas fa-heart" style="color:#f87171;"></i> KENAPA PILIH KAMI?</div>
+            <p style="color:var(--text-secondary); font-size:1rem; font-weight:500;">💸 Harga terjangkau, kualitas tetap diperhatikan.</p>
+            <div style="display:flex; gap:14px 28px; flex-wrap:wrap; margin:12px 0 10px; font-weight:600;">
+                <span style="color:#34d399;"><i class="fas fa-check-circle"></i> STABLE</span>
+                <span style="color:#60a5fa;"><i class="fas fa-check-circle"></i> SECURE</span>
+                <span style="color:#fbbf24;"><i class="fas fa-check-circle"></i> TERURUS</span>
+                <span style="color:#f87171;"><i class="fas fa-check-circle"></i> NYAMAN</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem; border-left:2px solid var(--primary); padding-left:16px; margin-top:6px;">Bukan cuma jual akses lalu ditinggal. Server tetap diperhatikan dan dikelola agar pembeli mendapatkan pengalaman yang lebih nyaman.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:14px; font-size:0.85rem; color:var(--text-muted);">
+                <span><i class="fas fa-times-circle" style="color:#f87171;"></i> ANTI SERVER ASAL-ASALAN</span>
+                <span><i class="fas fa-times-circle" style="color:#f87171;"></i> ANTI PENGELOLAAN SEMBARANGAN</span>
+                <span><i class="fas fa-times-circle" style="color:#f87171;"></i> ANTI AKTIVITAS ADMIN ILEGAL</span>
+            </div>
+        </section>
+
+        <!-- ─── YUK BERGABUNG ─── -->
+        <section class="card fade-up" style="background: linear-gradient(135deg, rgba(255,107,157,0.08), rgba(192,132,252,0.08));">
+            <div class="card-title"><i class="fas fa-hand-holding-heart" style="color:#f87171;"></i> YUK JADI BAGIAN DARI KAMI! 💖</div>
+            <p style="color:var(--text-secondary);">🚀 Mau mulai menggunakan panel? <br />✨ Yuk bergabung bersama <strong style="color:var(--primary);">AMEL STORE</strong>!</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px 20px; margin:12px 0; color:var(--text-secondary); font-size:0.9rem;">
+                <span><i class="fas fa-gem" style="color:#fbbf24;"></i> Dapatkan panel sesuai kebutuhan</span>
+                <span><i class="fas fa-shield-alt" style="color:#34d399;"></i> Server dengan proteksi &amp; monitoring</span>
+                <span><i class="fas fa-bolt" style="color:#60a5fa;"></i> Performa disesuaikan dengan resource</span>
+                <span><i class="fas fa-fire" style="color:var(--primary);"></i> Harga terjangkau</span>
+                <span><i class="fas fa-heart" style="color:#f87171;"></i> Pelayanan yang nyaman</span>
+            </div>
+            <div class="highlight-box" style="border-left-color:#fbbf24; background:rgba(251,191,36,0.06);"><i class="fas fa-envelope" style="color:#fbbf24;"></i><span>📩 Jangan cuma lihat-lihat, YUK JADI BAGIAN DARI KAMI!</span></div>
+            <div style="margin-top:10px; font-weight:700; color:#fff; font-size:1.1rem;">🔥 Upgrade sekarang dan nikmati layanan dari <span style="color:var(--primary);">AMEL STORE</span> 🔥</div>
+        </section>
+
+        <!-- ─── CONTACT (hanya Testimoni & All Information) ─── -->
+        <section class="card fade-up" style="background: linear-gradient(135deg, rgba(251,191,36,0.04), rgba(96,165,250,0.04));">
+            <div class="card-title">
+                <i class="fas fa-link" style="color:#fbbf24;"></i> SALURAN KAMI
+                <span class="badge" style="background:linear-gradient(135deg,#fbbf24,#60a5fa);">AKTIF</span>
+            </div>
+            <div class="contact-cards">
+                <!-- TESTIMONI -->
+                <a href="https://t.me/amelshop7" target="_blank" rel="noopener" class="contact-card">
+                    <i class="fas fa-star" style="color:#fbbf24;"></i>
+                    <div class="label">⭐ TESTIMONI</div>
+                    <div class="sub">Lihat ulasan pelanggan</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Klik untuk lihat</div>
+                </a>
+                <!-- ALL INFORMATION -->
+                <a href="https://t.me/produkamel" target="_blank" rel="noopener" class="contact-card">
+                    <i class="fas fa-info-circle" style="color:#60a5fa;"></i>
+                    <div class="label">📋 ALL INFORMATION</div>
+                    <div class="sub">Info lengkap produk</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Klik untuk lihat</div>
+                </a>
+            </div>
+            <div style="text-align:center; margin-top:16px; font-size:0.85rem; color:var(--text-secondary);">
+                <i class="fas fa-arrow-right" style="color:var(--primary);"></i> Klik untuk melihat testimoni atau informasi produk
+            </div>
+        </section>
+
+        <!-- ─── FOOTER ─── -->
+        <footer class="footer fade-up">
+            <div style="font-size:1.2rem; font-weight:800; margin-bottom:4px;"><span style="color:var(--primary);">💖 AMEL STORE</span></div>
+            <div style="display:flex; justify-content:center; gap:12px 24px; flex-wrap:wrap; font-weight:600; font-size:0.85rem; color:var(--text-secondary);">
+                <span>🔥 MURAH</span><span>•</span><span>STABIL</span><span>•</span><span>AMAN</span><span>•</span>
+                <span style="color:var(--primary);">🛡️ TERURUS</span><span>•</span><span style="color:var(--primary-light);">NYAMAN</span>
+            </div>
+            <div style="margin-top:14px; font-size:0.7rem; color:var(--text-muted);">&copy; 2026 AMEL STORE — Panel Pterodactyl</div>
+        </footer>
+
+    </div>
+
+    <script>
+        (function() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 120; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+                star.style.width = (1 + Math.random() * 3) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(star);
+            }
+        })();
+        console.log('💖 AMEL STORE — Panel Pterodactyl');
+    </script>
+
+</body>
+</html>
